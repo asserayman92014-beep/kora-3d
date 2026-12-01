@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كورة 3D</title>
+<style>
+:root{--bg:#f3f5ef;--fg:#13251a;--card:#fff;--ac:#0b7a3e;--mu:#5d6e62;--bd:#d3dccf;--y:#ffd23f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1810;--fg:#e9f2e6;--card:#15271b;--ac:#35d27f;--mu:#8ea996;--bd:#27402f}}
+:root[data-theme="dark"]{--bg:#0c1810;--fg:#e9f2e6;--card:#15271b;--ac:#35d27f;--mu:#8ea996;--bd:#27402f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Tahoma,"Segoe UI",system-ui,sans-serif}
+[hidden]{display:none!important}
+#app{display:flex;flex-direction:column;height:100%}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--bd)}
+#hud{font-weight:700;font-size:18px;text-align:center;flex:1}
+#hud small{display:block;font-weight:400;color:var(--mu);font-size:12px}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+button.big{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700;font-size:17px;width:100%;padding:12px}
+#stage{flex:1;position:relative;min-height:0;direction:ltr;touch-action:none}
+#c{width:100%;height:100%;display:block}
+#msg{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:26px;font-weight:700;padding:12px 22px;border-radius:12px;text-align:center;direction:rtl}
+#pad{position:absolute;left:16px;bottom:16px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.5);touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.8);pointer-events:none}
+#sh{position:absolute;right:16px;bottom:30px;width:92px;height:92px;border-radius:50%;background:var(--y);color:#222;font-weight:700;font-size:18px;border:0;touch-action:none}
+#help{position:absolute;right:12px;top:10px;color:#fff;font-size:12px;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:6px;direction:rtl}
+#panel{position:absolute;inset:0;background:var(--bg);overflow-y:auto;padding:12px;z-index:5;max-width:760px;margin:0 auto;box-sizing:border-box}
+h3{margin:18px 0 8px}
+.slots{display:flex;flex-wrap:wrap;gap:6px}
+.sl{display:flex;flex-direction:column;align-items:center;min-width:92px}
+.sl small{color:var(--mu)}
+.sl.on{border:2px solid var(--ac);background:var(--y);color:#222}
+.sl.on small{color:#333}
+input[type=text]{font:inherit;width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg)}
+select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:6px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.row span{grid-column:1;color:var(--mu);font-size:13px}
+.row b{grid-column:1}
+.row button{grid-row:1/3;padding:6px 10px}
+.form{display:grid;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.form label{display:grid;gap:4px;font-size:14px}
+.form input[type=range]{width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ab{position:absolute;width:64px;height:64px;border-radius:50%;color:#fff;font-weight:700;border:0;touch-action:none}#sp{right:122px;bottom:16px;background:#e8590c}#ps{right:30px;bottom:130px;background:#1e5bd8}.opt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.opt label{display:grid;gap:4px;font-size:13px}#vs{position:absolute;inset:0;z-index:4;display:flex;justify-content:space-between;gap:8px;padding:14px;background:rgba(0,0,0,.84);color:#fff;direction:ltr;overflow:auto}.vt{flex:1;max-width:38%;border-top:6px solid var(--c);background:rgba(255,255,255,.08);padding:8px 10px;border-radius:10px;align-self:flex-start}.vt h4{margin:2px 0 8px;font-size:18px}.vt div{padding:3px 0;font-size:14px;border-bottom:1px solid rgba(255,255,255,.12)}.vv{align-self:center;text-align:center;font-size:34px;font-weight:800;display:grid;gap:14px}.vv .big{width:auto;font-size:15px}#cm{position:absolute;top:56px;left:50%;transform:translateX(-50%);max-width:84%;background:rgba(10,20,40,.85);color:#fff;border-radius:10px;padding:8px 14px;font-size:15px;text-align:center;unicode-bidi:plaintext;pointer-events:none}input[type=color]{width:100%;height:38px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:2px}#cm{z-index:3;font-size:16px;font-weight:600;border:1px solid rgba(255,255,255,.25)}#cm::before{content:'🎙️ ';font-size:20px}
+</style></head>
+<body><div id="app">
+<div id="bar"><button id="bp">👥 اللاعبين</button><div id="hud"><span id="hs"></span><small id="ht"></small></div><button id="vo">🔊</button><button id="cv">🎥</button><button id="bn">🔄 جديدة</button></div>
+<div id="stage"><canvas id="c"></canvas>
+<div id="help">تحرك: WASD · تسديد: مسافة · تمرير: E · ركض: Shift</div>
+<div id="msg" hidden></div><div id="cm" hidden></div><div id="vs" hidden></div>
+<div id="pad"><div id="knob"></div></div><button id="sh">تسديد</button><button class="ab" id="ps">تمرير</button><button class="ab" id="sp">ركض</button>
+<div id="panel" hidden>
+<button class="big" id="go">⚽ ابدأ المباراة بهذه التشكيلة</button>
+<div class="opt"><label>منتخبك<select id="my"></select></label><label>الخصم<select id="op"></select></label><label>لون فريقك<input type="color" id="ka" value="#1e5bd8"></label><label>لون الخصم<input type="color" id="kb" value="#d62828"></label><label>اللغة<select id="lg"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></label><label>المستوى<select id="df"><option value=".7">مبتدئ</option><option value=".85">سهل</option><option value="1" selected>عادي</option><option value="1.15">صعب</option><option value="1.3">أسطوري</option></select></label><label>المدة<select id="ml"><option value="60">1:00</option><option value="120" selected>2:00</option><option value="180">3:00</option><option value="300">5:00</option></select></label></div><h3>تشكيلتك</h3><p style="margin:0 0 8px;color:var(--mu);font-size:14px">اختر خانة، ثم اضغط «وضع» على أي لاعب. الخانة الأولى حارس المرمى.</p>
+<div class="slots" id="slots"></div>
+<h3>كل اللاعبين</h3><input type="text" id="q" placeholder="ابحث باسم اللاعب أو البلد أو العقد">
+<div id="list"></div>
+<h3 id="ft"></h3>
+<div class="form">
+<label>الاسم<input type="text" id="fn" maxlength="22"></label>
+<div class="two"><label>البلد<input type="text" id="fc" maxlength="20"></label>
+<label>المركز<select id="fp"><option value="GK">حارس</option><option value="DF">مدافع</option><option value="MF">وسط</option><option value="FW">مهاجم</option></select></label></div>
+<label>السرعة: <span id="fsv"></span><input type="range" id="fs" min="30" max="99"></label>
+<label>قوة التسديد: <span id="fhv"></span><input type="range" id="fh" min="30" max="99"></label>
+<label>لون البشرة<select id="fk"><option value="#f1c9a5">فاتح</option><option value="#d9a47c">قمحي</option><option value="#a9714b">أسمر</option><option value="#6b4226">داكن</option></select></label>
+<div class="two"><button class="big" id="save">💾 حفظ</button><button id="nw">➕ لاعب جديد</button></div>
+</div></div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const D=`بيليه,البرازيل,FW,92,95,1960
+مارادونا,الأرجنتين,MF,90,94,1980
+ميسي,الأرجنتين,FW,91,96,2010
+كريستيانو رونالدو,البرتغال,FW,93,95,2010
+يوهان كرويف,هولندا,FW,90,92,1970
+بيكنباور,ألمانيا,DF,84,82,1970
+زيدان,فرنسا,MF,82,92,2000
+رونالدو الظاهرة,البرازيل,FW,94,95,1990
+رونالدينيو,البرازيل,MF,88,92,2000
+زيكو,البرازيل,MF,84,92,1980
+بوشكاش,المجر,FW,85,96,1950
+دي ستيفانو,الأرجنتين,FW,88,93,1950
+أوزيبيو,البرتغال,FW,90,94,1960
+بلاتيني,فرنسا,MF,80,92,1980
+مالديني,إيطاليا,DF,82,70,1990
+ياشين,الاتحاد السوفيتي,GK,80,40,1960
+غارينشا,البرازيل,FW,94,88,1950
+جورج بست,أيرلندا الشمالية,FW,89,90,1960
+باجيو,إيطاليا,FW,84,93,1990
+تييري هنري,فرنسا,FW,92,92,2000
+تشافي,إسبانيا,MF,76,82,2010
+إنييستا,إسبانيا,MF,82,84,2010
+مبابي,فرنسا,FW,97,92,2020
+هالاند,النرويج,FW,90,95,2020
+محمد صلاح,مصر,FW,92,92,2010
+نيمار,البرازيل,FW,90,90,2010
+مودريتش,كرواتيا,MF,80,85,2010
+بوفون,إيطاليا,GK,78,40,2000
+جيرد مولر,ألمانيا,FW,78,95,1970
+بوبي تشارلتون,إنجلترا,MF,80,92,1960
+بوبي مور,إنجلترا,DF,78,60,1960
+فان باستن,هولندا,FW,84,95,1990
+كاكا,البرازيل,MF,90,88,2000
+دروجبا,ساحل العاج,FW,85,90,2000
+صامويل إيتو,الكاميرون,FW,91,88,2000
+محمد أبو تريكة,مصر,MF,76,88,2000
+محمود الخطيب,مصر,FW,82,88,1980
+حسام حسن,مصر,FW,82,88,1990
+عصام الحضري,مصر,GK,76,38,2000
+إيدن هازارد,بلجيكا,MF,88,86,2010
+دي بروين,بلجيكا,MF,80,90,2020
+ليفاندوفسكي,بولندا,FW,80,95,2020
+جورج ويا,ليبيريا,FW,92,88,1990
+ستويتشكوف,بلغاريا,FW,86,90,1990
+بيرلو,إيطاليا,MF,70,88,2000
+توتي,إيطاليا,FW,76,90,2000
+راؤول,إسبانيا,FW,82,90,2000
+كاسياس,إسبانيا,GK,78,36,2010
+كانتونا,فرنسا,FW,78,88,1990
+ماتيوس,ألمانيا,MF,80,88,1990
+واين روني,إنجلترا,FW,86,90,2000
+إبراهيموفيتش,السويد,FW,80,92,2010`;
+const X=`ساديو ماني,السنغال,FW,2010,8
+فيرجيل فان دايك,هولندا,DF,2020,8
+سيرجيو راموس,إسبانيا,DF,2010,8
+كارلس بويول,إسبانيا,DF,2010,7
+فرانكو باريزي,إيطاليا,DF,1990,8
+كافو,البرازيل,DF,2000,8
+روبرتو كارلوس,البرازيل,DF,2000,8
+داني ألفيس,البرازيل,DF,2010,8
+كارلوس ألبرتو,البرازيل,DF,1970,8
+فابيو كانافارو,إيطاليا,DF,2000,8
+جيورجيو كيليني,إيطاليا,DF,2010,8
+جون تيري,إنجلترا,DF,2000,7
+ريو فرديناند,إنجلترا,DF,2000,8
+فيليب لام,ألمانيا,DF,2010,8
+جيرارد بيكيه,إسبانيا,DF,2010,8
+رافاييل فاران,فرنسا,DF,2020,8
+أشرف حكيمي,المغرب,DF,2020,8
+هاني رمزي,مصر,DF,1990,7
+أحمد فتحي,مصر,DF,2010,7
+وائل جمعة,مصر,DF,2000,7
+أحمد حجازي,مصر,DF,2020,6
+رود خوليت,هولندا,MF,1980,8
+فرانك ريكارد,هولندا,MF,1980,8
+واسلي سنايدر,هولندا,MF,2010,8
+فرانك لامبارد,إنجلترا,MF,2000,8
+ستيفن جيرارد,إنجلترا,MF,2000,8
+بول سكولز,إنجلترا,MF,2000,8
+ديفيد بيكهام,إنجلترا,MF,2000,8
+جود بيلينجهام,إنجلترا,MF,2020,8
+توني كروس,ألمانيا,MF,2010,9
+باستيان شفاينشتايجر,ألمانيا,MF,2010,8
+مسعود أوزيل,ألمانيا,MF,2010,8
+ديفيد سيلفا,إسبانيا,MF,2010,8
+سيسك فابريجاس,إسبانيا,MF,2010,8
+خابي ألونسو,إسبانيا,MF,2010,8
+سيرجيو بوسكيتس,إسبانيا,MF,2010,8
+برناردو سيلفا,البرتغال,MF,2020,8
+يايا توريه,ساحل العاج,MF,2010,8
+جاي جاي أوكوتشا,نيجيريا,MF,2000,8
+حكيم زياش,المغرب,MF,2020,8
+إنجولو كانتي,فرنسا,MF,2020,8
+بول بوجبا,فرنسا,MF,2010,8
+إيفان راكيتيتش,كرواتيا,MF,2010,8
+بافيل نيدفيد,التشيك,MF,2000,8
+جورجي هاجي,رومانيا,MF,1990,8
+خوان رومان ريكيلمي,الأرجنتين,MF,2000,8
+توستاو,البرازيل,MF,1970,9
+جيرسون,البرازيل,MF,1970,8
+سقراطيس,البرازيل,MF,1980,8
+ريفالدو,البرازيل,MF,2000,9
+خاميس رودريجيز,كولومبيا,MF,2010,8
+كارلوس فالديراما,كولومبيا,MF,1990,8
+إنزو فرانشيسكولي,أوروجواي,MF,1990,8
+محمد النني,مصر,MF,2020,7
+محمد بركات,مصر,MF,2000,7
+شيكابالا,مصر,MF,2010,7
+رمضان صبحي,مصر,MF,2020,7
+طاهر محمد طاهر,مصر,MF,1980,7
+جينارو جاتوزو,إيطاليا,MF,2000,7
+هاري كين,إنجلترا,FW,2020,8
+آلان شيرر,إنجلترا,FW,1990,8
+جاري لينيكر,إنجلترا,FW,1980,8
+دينيس بيركامب,هولندا,FW,1990,8
+أريين روبن,هولندا,FW,2010,8
+لويس سواريز,أوروجواي,FW,2010,9
+إدينسون كافاني,أوروجواي,FW,2010,8
+دييجو فورلان,أوروجواي,FW,2000,8
+جابرييل باتيستوتا,الأرجنتين,FW,1990,8
+سيرخيو أجويرو,الأرجنتين,FW,2010,9
+كارلوس تيفيز,الأرجنتين,FW,2010,8
+أنخيل دي ماريا,الأرجنتين,FW,2020,8
+ماريو كيمبس,الأرجنتين,FW,1970,8
+خوليان ألفاريز,الأرجنتين,FW,2020,8
+روماريو,البرازيل,FW,1990,9
+بيبيتو,البرازيل,FW,1990,8
+فينيسيوس جونيور,البرازيل,FW,2020,9
+إيفان زامورانو,تشيلي,FW,1990,8
+أليكسيس سانشيز,تشيلي,FW,2010,8
+أندريه شيفتشينكو,أوكرانيا,FW,2000,9
+هنريك لارسون,السويد,FW,2000,8
+دافور شوكر,كرواتيا,FW,1990,8
+كريم بنزيمة,فرنسا,FW,2020,9
+أنطوان جريزمان,فرنسا,FW,2020,8
+أليساندرو ديل بييرو,إيطاليا,FW,2000,9
+كريستيان فييري,إيطاليا,FW,1990,8
+باولو روسي,إيطاليا,FW,1980,9
+ميروسلاف كلوزه,ألمانيا,FW,2000,8
+يورغن كلينسمان,ألمانيا,FW,1990,8
+كارل هاينز رومينيجه,ألمانيا,FW,1980,9
+توماس مولر,ألمانيا,FW,2010,8
+روميلو لوكاكو,بلجيكا,FW,2020,8
+فرناندو توريس,إسبانيا,FW,2000,8
+ديفيد فيا,إسبانيا,FW,2010,8
+لويس فيجو,البرتغال,FW,2000,9
+رياض محرز,الجزائر,FW,2020,8
+سون هيونج مين,كوريا الجنوبية,FW,2020,8
+هوجو سانشيز,المكسيك,FW,1980,8
+عمر مرموش,مصر,FW,2020,8
+محمود تريزيجيه,مصر,FW,2020,7
+أحمد حسام ميدو,مصر,FW,2000,7
+محمد زيدان,مصر,FW,2000,7
+عمرو زكي,مصر,FW,2000,7
+محمد ناجي جدو,مصر,FW,2010,7
+بيتر شمايكل,الدنمارك,GK,1990,9
+أوليفر كان,ألمانيا,GK,2000,9
+مانويل نوير,ألمانيا,GK,2010,9
+جانلويجي دوناروما,إيطاليا,GK,2020,8
+دينو زوف,إيطاليا,GK,1980,9
+تيبو كورتوا,بلجيكا,GK,2020,8
+إدوين فان در سار,هولندا,GK,1990,8
+أليسون بيكر,البرازيل,GK,2020,8
+جوردون بانكس,إنجلترا,GK,1960,8
+ياسين بونو,المغرب,GK,2020,8
+محمد الشناوي,مصر,GK,2020,7`;
+const $=id=>document.getElementById(id),KEY='kora3d_v2',SK=['#f1c9a5','#d9a47c','#a9714b','#6b4226'];
+const POS={GK:'حارس',DF:'مدافع',MF:'وسط',FW:'مهاجم'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let DB=[],LU=[],SEL=1,ED=-1,Q='';
+(function(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.db&&s.lu){DB=s.db;LU=s.lu;return}}catch(e){}
+DB=D.trim().split('\n').map((l,i)=>{const a=l.split(',');return{n:a[0],c:a[1],p:a[2],s:+a[3],h:+a[4],d:a[5],k:SK[i%4]}});
+X.trim().split('\n').forEach((l,i)=>{const a=l.split(','),t=+a[4],g=a[2]==='GK';DB.push({n:a[0],c:a[1],p:a[2],s:46+t*5+(i*7)%9,h:g?34+i%5:44+t*5+(i*5)%9,d:a[3],k:SK[(i+1)%4]})});
+LU=['عصام الحضري','بيكنباور','زيدان','ميسي','بيليه'].map(n=>DB.findIndex(p=>p.n===n))})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify({db:DB,lu:LU}))}catch(e){}}
+function rSlots(){$('slots').innerHTML=LU.map((i,j)=>`<button class="sl${j===SEL?' on':''}" data-sl="${j}">${j?'':'🧤 '}${esc(DB[i].n)}<small>${POS[DB[i].p]}</small></button>`).join('')}
+function rList(){$('list').innerHTML=DB.map((p,i)=>(Q&&!(p.n+p.c+p.d).includes(Q))?'':`<div class="row"><b>${esc(p.n)}</b><span>${esc(p.c)} · ${esc(p.d)} · ${POS[p.p]} · سرعة ${p.s} · تسديد ${p.h}</span><button data-put="${i}">وضع</button><button data-ed="${i}">تعديل</button></div>`).join('')}
+function rForm(){const e=ED>=0?DB[ED]:{n:'',c:'',p:'FW',s:80,h:80,k:SK[1]};
+$('ft').textContent=ED>=0?'تعديل: '+e.n:'اصنع لاعبك';
+$('fn').value=e.n;$('fc').value=e.c;$('fp').value=e.p;$('fs').value=e.s;$('fh').value=e.h;$('fk').value=e.k;$('fsv').textContent=e.s;$('fhv').textContent=e.h}
+$('slots').onclick=e=>{const b=e.target.closest('[data-sl]');if(b){SEL=+b.dataset.sl;rSlots()}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.put){LU[SEL]=+b.dataset.put;save();rSlots()}
+if(b.dataset.ed){ED=+b.dataset.ed;rForm();$('ft').scrollIntoView({behavior:'smooth'})}};
+$('q').oninput=e=>{Q=e.target.value.trim();rList()};
+$('fs').oninput=e=>$('fsv').textContent=e.target.value;$('fh').oninput=e=>$('fhv').textContent=e.target.value;
+$('save').onclick=()=>{const n=$('fn').value.trim();if(!n)return;
+const o={n,c:$('fc').value.trim()||'—',p:$('fp').value,s:+$('fs').value,h:+$('fh').value,d:ED>=0?DB[ED].d:'لاعب مخصص',k:$('fk').value};
+if(ED>=0)DB[ED]=o;else{DB.push(o);ED=DB.length-1}save();rSlots();rList();rForm()};
+$('nw').onclick=()=>{ED=-1;rForm()};
+rSlots();rList();rForm();
+
+function rOp(){const m={};DB.forEach(p=>m[p.c]=(m[p.c]||0)+1);$('op').innerHTML='<option value="">منتخب عشوائي</option>'+Object.keys(m).filter(c=>m[c]>=4).map(c=>'<option>'+esc(c)+'</option>').join('')}
+rOp();
+const NC='AF AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR VG BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CK CR HR CU CW CY CZ CD DK DJ DM DO EC EG SV GQ ER EE SZ ET FO FJ FI FR GA GM GE DE GH GI GR GD GU GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT CI JM JP JO KZ KE KP KR XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MR MU MX MD MN ME MS MA MZ MM NA NP NL NC NZ NI NE NG MK NO OM PK PS PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TC UG UA AE US UY VI UZ VU VE VN YE ZM ZW ENG SCO WAL NIR'.split(' ');
+const AMAP={};'BR:البرازيل,AR:الأرجنتين,PT:البرتغال,NL:هولندا,DE:ألمانيا,FR:فرنسا,IT:إيطاليا,HU:المجر,ES:إسبانيا,NO:النرويج,EG:مصر,HR:كرواتيا,ENG:إنجلترا,NIR:أيرلندا الشمالية,BE:بلجيكا,PL:بولندا,CI:ساحل العاج,CM:الكاميرون,LR:ليبيريا,BG:بلغاريا,SE:السويد,SN:السنغال,DK:الدنمارك,UY:أوروجواي,CL:تشيلي,CO:كولومبيا,MA:المغرب,DZ:الجزائر,UA:أوكرانيا,CZ:التشيك,RO:رومانيا,KR:كوريا الجنوبية,MX:المكسيك,NG:نيجيريا'.split(',').forEach(s=>{const a=s.split(':');AMAP[a[0]]=a[1]});
+const UK={ENG:['إنجلترا','England','Angleterre','Inglaterra'],SCO:['اسكتلندا','Scotland','Écosse','Escocia'],WAL:['ويلز','Wales','Pays de Galles','Gales'],NIR:['أيرلندا الشمالية','Northern Ireland','Irlande du Nord','Irlanda del Norte']};
+const LGS=['ar','en','fr','es'],SL=['ar-SA','en-GB','fr-FR','es-ES'],HC=[0x111111,0x2b1b10,0x6b4423,0xd9b45a,0x8b1a1a];let LG='ar';
+const TR={'👥 اللاعبين':['👥 Players','👥 Joueurs','👥 Jugadores'],'🔄 جديدة':['🔄 New','🔄 Nouveau','🔄 Nuevo'],'⚽ ابدأ المباراة بهذه التشكيلة':['⚽ Start match','⚽ Lancer le match','⚽ Empezar partido'],'منتخبك':['Your team','Votre équipe','Tu equipo'],'الخصم':['Opponent','Adversaire','Rival'],'لون فريقك':['Your kit','Votre maillot','Tu camiseta'],'لون الخصم':['Their kit','Maillot adverse','Camiseta rival'],'اللغة':['Language','Langue','Idioma'],'المستوى':['Level','Niveau','Nivel'],'المدة':['Duration','Durée','Duración'],'تشكيلتك':['Your lineup','Votre composition','Tu alineación'],'كل اللاعبين':['All players','Tous les joueurs','Todos los jugadores'],'مبتدئ':['Rookie','Débutant','Novato'],'سهل':['Easy','Facile','Fácil'],'عادي':['Normal','Normal','Normal'],'صعب':['Hard','Difficile','Difícil'],'أسطوري':['Legend','Légende','Leyenda'],'تسديد':['Shoot','Tir','Tiro'],'تمرير':['Pass','Passe','Pase'],'ركض':['Sprint','Sprint','Sprint'],'▶ انطلق':['▶ Kick off','▶ Coup d’envoi','▶ Saque inicial'],'هدف! ⚽':['GOAL! ⚽','BUT ! ⚽','¡GOL! ⚽'],'تشكيلتك المخصصة':['Custom lineup','Équipe perso','Alineación propia'],'منتخب عشوائي':['Random team','Équipe aléatoire','Equipo al azar'],'تحرك: WASD · تسديد: مسافة · تمرير: E · ركض: Shift':['Move: WASD · Shoot: Space · Pass: E · Sprint: Shift','Bouger : WASD · Tir : Espace · Passe : E · Sprint : Maj','Mover: WASD · Tiro: Espacio · Pase: E · Sprint: Mayús'],'اختر خانة، ثم اضغط «وضع» على أي لاعب. الخانة الأولى حارس المرمى.':['Pick a slot, then press Put on any player. Slot 1 is the goalkeeper.','Choisissez un poste puis Placer. Le premier est le gardien.','Elige una casilla y pulsa Poner. La primera es el portero.']};
+const TX=s=>LG==='ar'||!TR[s]?s:TR[s][LGS.indexOf(LG)-1];
+const CM={ar:{ko:'ركلة البداية!',play:['{n} يتقدم بالكرة بثقة','كرة جميلة في وسط الملعب','{n} يراوغ ويبحث عن زميل','ضغط عالي والمباراة حماسية','تبادل سريع للكرات بين اللاعبين'],goal:'جووول! {n} يسجل!',save:'تصدٍّ رائع من الحارس!',shot:'تسديدة قوية من {n}!',end:'انتهت المباراة!'},en:{ko:'And we are underway!',play:['{n} brings it forward','Lovely football in midfield','{n} dribbles, looking for a teammate','High pressing, this is lively!','Quick passing between the players'],goal:'Goooal! {n} scores!',save:'What a save by the keeper!',shot:'A powerful shot from {n}!',end:'Full time!'},fr:{ko:'Le match commence !',play:['{n} avance avec le ballon','Beau jeu au milieu de terrain','{n} dribble et cherche un coéquipier','Pressing haut, ça va vite !','Jeu de passes rapide'],goal:'Buuut ! {n} marque !',save:'Quel arrêt du gardien !',shot:'Frappe puissante de {n} !',end:'Fin du match !'},es:{ko:'¡Comienza el partido!',play:['{n} avanza con el balón','Bonito juego en el medio campo','{n} regatea buscando un compañero','¡Presión alta, partido intenso!','Toque rápido entre los jugadores'],goal:'¡Goool! ¡{n} marca!',save:'¡Gran parada del portero!',shot:'¡Potente disparo de {n}!',end:'¡Final del partido!'}};
+function say(k,n){const a=CM[LG][k];if(!a)return;const t=(Array.isArray(a)?a[Math.random()*a.length|0]:a).replace('{n}',n||'');const b=$('cm');b.textContent=t;b.hidden=false;
+if(VOICE)try{const ss=speechSynthesis;if(ss.speaking&&k!=='goal'&&k!=='end')return;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=SL[LGS.indexOf(LG)];u.rate=1.08;const v=ss.getVoices().find(v=>v.lang.slice(0,2)===u.lang.slice(0,2));if(v)u.voice=v;ss.speak(u)}catch(e){}}
+function say0(k,n){const t=(CM[LG][k]||'').replace('{n}',n||'');if(!t)return;const b=$('cm');b.textContent='🎙️ '+t;b.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>b.hidden=true,3500);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=SL[LGS.indexOf(LG)];u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+function cname(c){if(UK[c])return UK[c][LGS.indexOf(LG)];try{return new Intl.DisplayNames([LG],{type:'region'}).of(c)||c}catch(e){return c}}
+function squad(c){const ar=AMAP[c],all=DB.filter(p=>p.c===ar),q=[all.find(p=>p.p==='GK')||null].concat(all.filter(p=>p.p!=='GK').sort((a,b)=>b.s+b.h-a.s-a.h).slice(0,4));let h=0;for(const ch of c)h=h*31+ch.charCodeAt(0);h=Math.abs(h);const base=52+h%22;
+for(let i=0;i<5;i++)if(!q[i])q[i]={n:cname(c)+' '+[1,4,7,9,10][i],c:ar||c,p:['GK','DF','MF','FW','FW'][i],s:base+i*2,h:i?base+i*2:base-20,d:'—',k:SK[(h+i)%4]};return q}
+const TN=[];(function(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.nodeValue.trim();if(TR[k])TN.push([n,k,n.nodeValue])}})();
+function rTeams(){const a=$('my').value,b=$('op').value,o=NC.map(c=>[c,cname(c)]).sort((x,y)=>x[1].localeCompare(y[1],LG)),h=o.map(x=>'<option value='+x[0]+'>'+esc(x[1])+'</option>').join('');
+$('my').innerHTML='<option value>'+TX('تشكيلتك المخصصة')+'</option>'+h;$('op').innerHTML='<option value>'+TX('منتخب عشوائي')+'</option>'+h;$('my').value=a;$('op').value=b}
+function tr(){TN.forEach(a=>{a[0].nodeValue=a[2].replace(a[1],TX(a[1]))});const d=document.documentElement;d.lang=LG;d.dir=LG==='ar'?'rtl':'ltr'}
+rTeams();
+$('lg').onchange=e=>{LG=e.target.value;rTeams();tr();rSlots();rList();rForm()};
+/* ---------- 3D scene ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+R.shadowMap.enabled=true;const S=new THREE.Scene();S.background=new THREE.Color(0x8fc0ee);
+const cam=new THREE.PerspectiveCamera(50,1,.1,400);cam.position.set(0,20,24);
+S.add(new THREE.HemisphereLight(0xffffff,0x3a6b3a,.95));
+const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(20,40,15);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-42,right:42,top:34,bottom:-34,near:5,far:120});sun.shadow.camera.updateProjectionMatrix();S.add(sun);
+const mat=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+const box=(w,h,d,x,y,z,c,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,o));m.position.set(x,y,z);m.receiveShadow=true;S.add(m);return m};
+box(300,.1,300,0,-.2,0,0x1f6b2c);
+for(let i=0;i<10;i++)box(6,.1,36,-27+i*6,-.05,0,i%2?0x2e8b3d:0x37a548);
+[[0,-18,60,.25],[0,18,60,.25],[-30,0,.25,36],[30,0,.25,36],[0,0,.25,36]].forEach(a=>box(a[2],.03,a[3],a[0],.02,a[1],0xffffff));
+const rg=new THREE.Mesh(new THREE.RingGeometry(4,4.2,48),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));rg.rotation.x=-Math.PI/2;rg.position.y=.04;S.add(rg);
+[-1,1].forEach(s=>{[-4,4].forEach(z=>box(.3,2.4,.3,s*30,1.2,z,0xffffff));box(.3,.3,8.3,s*30,2.4,0,0xffffff);box(2.5,2.4,8,s*31.3,1.2,0,0xffffff,{transparent:true,opacity:.2})});
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.45,16,12),mat(0xffffff));ball.castShadow=true;S.add(ball);
+const mk=new THREE.Mesh(new THREE.RingGeometry(.9,1.15,24),new THREE.MeshBasicMaterial({color:0xffe600,side:THREE.DoubleSide}));mk.rotation.x=-Math.PI/2;mk.position.y=.06;S.add(mk);
+[-1,1].forEach(s=>{box(.25,.03,22.25,s*21,.02,0,0xffffff);[-11,11].forEach(z=>box(9,.03,.25,s*25.5,.02,z,0xffffff));[-1,1].forEach(q=>{box(.4,16,.4,s*34,8,q*27,0x555a66);box(3,1.6,.4,s*34,16.5,q*27,0xfff6c8,{emissive:0xfff6c8})})});
+const SPEC=[],SC=[0xd62828,0x1e5bd8,0xffffff,0xf4d03f,0x2e8b3d,0x222222,0xff8c1a];
+[-1,1].forEach(s=>{for(let i=0;i<5;i++){const y=(i+1)*.9,a=21.8+i*1.4,b=34.2+i*1.4;box(74,y,1.4,0,y/2,s*a,0x4a5163);box(1.4,y,48,s*b,y/2,0,0x4a5163);for(let x=-34;x<=34;x+=1.1)SPEC.push([x,y,s*a]);for(let z=-22;z<=22;z+=1.1)SPEC.push([s*b,y,z])}});
+const NS=SPEC.length,mL=()=>new THREE.MeshLambertMaterial({color:0xffffff}),bm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.26,.3,.7,8),mL(),NS),hm=new THREE.InstancedMesh(new THREE.SphereGeometry(.2,8,6),mL(),NS),am=new THREE.InstancedMesh(new THREE.BoxGeometry(.09,.55,.09),mL(),NS*2),cl2=new THREE.Color();
+SPEC.forEach((c,i)=>{c[3]=Math.random()*6;const k=SK[Math.random()*4|0];bm.setColorAt(i,cl2.set(SC[Math.random()*7|0]));hm.setColorAt(i,cl2.set(k));am.setColorAt(i*2,cl2.set(k));am.setColorAt(i*2+1,cl2.set(k))});
+am.visible=false;S.add(bm);S.add(hm);S.add(am);
+function crowd2(n){const f=fest>0;for(let i=0;i<NS;i++){const c=SPEC[i],b=f?Math.abs(Math.sin(n/130+c[3]))*.5:Math.sin(n/600+c[3])*.04;dm.position.set(c[0],c[1]+.35+b,c[2]);dm.rotation.z=0;dm.updateMatrix();bm.setMatrixAt(i,dm.matrix);dm.position.y=c[1]+.9+b;dm.updateMatrix();hm.setMatrixAt(i,dm.matrix);
+if(f)[-1,1].forEach((s,k)=>{dm.position.set(c[0]+s*.3,c[1]+1.15+b,c[2]);dm.rotation.z=-s*.25;dm.updateMatrix();am.setMatrixAt(i*2+k,dm.matrix)})}
+bm.instanceMatrix.needsUpdate=true;hm.instanceMatrix.needsUpdate=true;if(f)am.instanceMatrix.needsUpdate=true;am.visible=f;dm.rotation.z=0}
+const CN=360,cr=new THREE.InstancedMesh(new THREE.BoxGeometry(.7,1.1,.7),new THREE.MeshLambertMaterial({color:0xffffff}),CN),cp=[],dm=new THREE.Object3D();
+for(let i=0;i<CN;i++){cp.push([-31+(i>>1)*(62/(CN/2)),(i%2?1:-1)*(22.4+Math.random()*1.4),Math.random()*6]);cr.setColorAt(i,new THREE.Color().setHSL(Math.random(),.65,.55))}
+S.add(cr);cr.visible=false;
+function crowd(n){for(let i=0;i<CN;i++){const c=cp[i];dm.position.set(c[0],4.4+(fest>0?Math.abs(Math.sin(n/120+c[2]))*1.2:Math.sin(n/500+c[2])*.12),c[1]);dm.updateMatrix();cr.setMatrixAt(i,dm.matrix)}cr.instanceMatrix.needsUpdate=true}
+const CF=150,cg=new THREE.BufferGeometry(),cps=new Float32Array(CF*3),cv=[];cg.setAttribute('position',new THREE.BufferAttribute(cps,3));
+const cpt=new THREE.Points(cg,new THREE.PointsMaterial({size:.5,color:0xffd23f}));cpt.frustumCulled=false;S.add(cpt);
+for(let i=0;i<CF;i++){cps[i*3+1]=-50;cv.push([0,0,0])}
+function boom(sx){for(let i=0;i<CF;i++){cps[i*3]=sx*29;cps[i*3+1]=2;cps[i*3+2]=(Math.random()-.5)*6;cv[i]=[-sx*Math.random()*9,6+Math.random()*10,(Math.random()-.5)*10]}}
+function conf(dt){for(let i=0;i<CF;i++){if(cps[i*3+1]<-40)continue;const v=cv[i];v[1]-=14*dt;cps[i*3]+=v[0]*dt;cps[i*3+1]+=v[1]*dt;cps[i*3+2]+=v[2]*dt;if(cps[i*3+1]<0)cps[i*3+1]=-50}cg.attributes.position.needsUpdate=true}
+const grp=new THREE.Group();S.add(grp);
+new ResizeObserver(()=>{const r=$('stage').getBoundingClientRect();if(!r.width)return;R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}).observe($('stage'));
+
+function human(p,kit,j){
+const g=new THREE.Group(),sk=p.k,hc=HC[(p.n.length+j)%5],M=(geo,c,par,x,y,z)=>{const o=new THREE.Mesh(geo,mat(c));o.position.set(x||0,y||0,z||0);par.add(o);return o},J=(par,x,y,z)=>{const o=new THREE.Group();o.position.set(x,y,z);par.add(o);return o},cy=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,10),sp=r=>new THREE.SphereGeometry(r,12,10),bx=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
+const hips=J(g,0,1,0),tor=J(hips,0,.05,0),hd=J(tor,0,1.35,0);
+M(cy(.34,.3,.32),0xffffff,hips,0,-.05,0);M(cy(.4,.34,1),kit,tor,0,.5,0);M(cy(.07,.09,.14),sk,tor,0,1.05,0);
+M(sp(.38),sk,hd,0,0,0);M(sp(.06),sk,hd,0,-.03,.37);M(bx(.14,.025,.03),0x7a2b2b,hd,0,-.15,.35);
+[-.14,.14].forEach(x=>{M(sp(.07),0xffffff,hd,x,.05,.31);M(sp(.035),0x111111,hd,x,.05,.375);M(bx(.1,.02,.03),hc,hd,x,.15,.34);M(sp(.07),sk,hd,x*2.6,0,0)});
+M(new THREE.SphereGeometry(.4,14,10,0,Math.PI*2,0,Math.PI*.45),hc,hd,0,.04,-.03);
+const arm=s=>{const sh=J(tor,s*.5,.92,0);M(cy(.11,.1,.45),kit,sh,0,-.22,0);const el=J(sh,0,-.45,0);M(cy(.08,.07,.42),sk,el,0,-.21,0);const w=J(el,0,-.42,0);M(bx(.15,.14,.06),sk,w,0,-.07,0);[-.05,-.017,.017,.05].forEach(x=>M(bx(.028,.12,.03),sk,w,x,-.19,0));M(bx(.03,.1,.03),sk,w,-s*.09,-.1,.02).rotation.z=s*.6;return[sh,el]};
+const leg=s=>{const hp=J(hips,s*.2,-.03,0);M(cy(.15,.12,.5),0xffffff,hp,0,-.25,0);const kn=J(hp,0,-.5,0);M(cy(.12,.1,.47),kit,kn,0,-.235,0);const an=J(kn,0,-.47,0);M(bx(.26,.14,.46),0x111111,an,0,.07,.1);return[hp,kn]};
+const A=arm(-1),A2=arm(1),L=leg(-1),L2=leg(1);
+return{g,rg:{hips,tor,hd,sl:A[0],el:A[1],sr:A2[0],er:A2[1],hl:L[0],kl:L[1],hr:L2[0],kr:L2[1]}}}
+function label(t){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,8,256,48);x.fillStyle='#fff';x.font='bold 28px sans-serif';x.textAlign='center';x.fillText(t,128,42,240);
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(5,1.25,1);s.position.y=3.6;return s}
+
+/* ---------- match ---------- */
+const HM=[[-27,0],[-17,0],[-10,-8],[-10,8],[-3,0]];
+let CV=0,LK={x:0,z:0},LKP=null,sayT=0,lsT=0,ct=0,VOICE=true,TM=[],KC=['#1e5bd8','#d62828'],LV=1,SPR=false,PASS=false,fest=0,fT=0,P=[],B={x:0,z:0,vx:0,vz:0},sc=[0,0],tl=120,run=false,hold=0,C=null,shoot=false,mt=0,joy=[0,0];const K={};
+function msg(t,ms){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(mt);if(ms<1e8)mt=setTimeout(()=>m.hidden=true,ms)}
+function reset(){P.forEach(p=>{p.x=p.hx;p.z=p.hz;p.vx=p.vz=0});B={x:0,z:0,vx:0,vz:0};hold=1.6}
+function build(){
+while(grp.children.length)grp.remove(grp.children[0]);P=[];C=null;KC=[$('ka').value,$('kb').value];
+const gk=DB.filter(p=>p.p==='GK'),rest=DB.filter(p=>p.p!=='GK'),pick=a=>a[Math.random()*a.length|0]||DB[0];
+let opp;if($('op').value)opp=squad($('op').value);else{opp=[pick(gk)];while(opp.length<5)opp.push(pick(rest))}
+TM=[$('my').value?squad($('my').value):LU.map(i=>DB[i]),opp];TM.forEach((sq,t)=>sq.forEach((p,j)=>{
+const R2=human(p,j?KC[t]:(t?0xff8c1a:0xf4d03f),j),g=R2.g,rg=R2.rg;/*
+m(new THREE.CylinderGeometry(.45,.5,1.2,12),j?KC[t]:(t?0xff8c1a:0xf4d03f),1.5);
+m(new THREE.CylinderGeometry(.5,.5,.4,12),0xffffff,.85);
+m(new THREE.SphereGeometry(.4,16,12),p.k,2.4);
+[-.14,.14].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),mat(0xffffff));e.position.set(x,2.45,.34);g.add(e);const q=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),mat(0x111111));q.position.set(x,2.45,.405);g.add(q)});
+const mo=new THREE.Mesh(new THREE.BoxGeometry(.14,.025,.03),mat(0x7a2b2b));mo.position.set(0,2.27,.385);g.add(mo);
+const hr=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12,0,Math.PI*2,0,Math.PI*.42),mat(HC[(p.n.length+j)%5]));hr.position.set(0,2.47,-.03);g.add(hr);
+const l=[-.2,.2].map(x=>{const o=m(new THREE.BoxGeometry(.3,.9,.3),j?KC[t]:0xffffff,.45);o.position.x=x;const sh=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.5),mat(0x111111));sh.position.set(0,-.4,.1);o.add(sh);return o});
+const a=[-.62,.62].map(x=>{const o=m(new THREE.BoxGeometry(.2,.8,.2),p.k,1.6);o.position.x=x;return o});
+*/g.add(label(p.n));g.traverse(o=>{o.castShadow=true});grp.add(g);
+const hx=HM[j][0]*(t?-1:1);
+P.push({p,t,j,g,rg,x:hx,z:HM[j][1],hx,hz:HM[j][1],vx:0,vz:0,fx:t?-1:1,fz:0,cd:0})}));
+reset()}
+function newMatch(){$('panel').hidden=true;sc=[0,0];tl=+$('ml').value;LV=+$('df').value;build();run=false;$('msg').hidden=true;showVS()}
+function kick(p,x,z,pw){B.vx=x*pw;B.vz=z*pw;p.cd=.5;p.kt=.3;LKP=p;const nw=performance.now();if(nw-lsT>7000&&(pw>=20||!p.j)){lsT=nw;say(p.j?'shot':'save',p.p.n)}}
+function showVS(){const nm=t=>{const v=$(t?'op':'my').value;return v?cname(v):TX(t?'الخصم':'تشكيلتك')},f=(sq,t)=>'<div class=vt style="--c:'+KC[t]+'"><h4>'+esc(nm(t))+'</h4>'+sq.map(p=>'<div>'+esc(p.n)+'</div>').join('')+'</div>';
+$('vs').innerHTML=f(TM[0],0)+'<div class=vv>VS<button class=big id=ko>'+TX('▶ انطلق')+'</button></div>'+f(TM[1],1);$('vs').hidden=false;$('ko').onclick=()=>{$('vs').hidden=true;run=true;hold=1.6;say('ko')}}
+function step(dt){
+if(hold>0){hold-=dt;return}
+tl-=dt;if(tl<=0){run=false;say('end');msg('انتهت المباراة '+sc[0]+' : '+sc[1]+(sc[0]>sc[1]?' — فزت! 🏆':sc[0]<sc[1]?' — خسرت':' — تعادل'),1e9);return}
+let ax=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+joy[0],az=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0)+joy[1];
+const am=Math.hypot(ax,az);if(am>1){ax/=am;az/=am}
+ct-=dt;if(ct<=0){ct=6+Math.random()*3;const q=P.reduce((a,b)=>Math.hypot(a.x-B.x,a.z-B.z)<Math.hypot(b.x-B.x,b.z-B.z)?a:b);say('play',q.p.n)}
+let best=null,bd=1e9,ch=null,cd=1e9;
+P.forEach(p=>{if(!p.j)return;const d=Math.hypot(p.x-B.x,p.z-B.z);if(!p.t){if(d<bd){bd=d;best=p}}else if(d<cd){cd=d;ch=p}});
+if(!C||(best!==C&&bd<Math.hypot(C.x-B.x,C.z-B.z)-2))C=best;
+P.forEach(p=>{
+const own=p.t?30:-30,gx=p.t?-30:30,bd2=Math.hypot(B.x-p.x,B.z-p.z);let dx=0,dz=0,sp=(4+p.p.s/99*5.5)*(p.t?LV:1);
+if(p===C){dx=ax;dz=az;if(K.ShiftLeft||SPR)sp*=1.35}
+else{let tx,tz;
+if(!p.j){const nr=Math.abs(B.x-own)<10;tx=nr?B.x:own+(p.t?-3:3);tz=nr?B.z:cl(B.z*.4,-3,3)}
+else if(p===ch){if(bd2<1.8){tx=gx;tz=0}else{tx=B.x;tz=B.z}}
+else{tx=p.hx+B.x*.4;tz=p.hz+B.z*.3}
+const ex=tx-p.x,ez=tz-p.z,d=Math.hypot(ex,ez);if(d>.6){dx=ex/d;dz=ez/d}
+if(bd2<1.5&&p.cd<=0&&(!p.j||(p===ch&&Math.abs(p.x-gx)<16))){
+const kx=p.j?gx-p.x:(p.t?-1:1),kz=p.j?-p.z*.5+(Math.random()-.5)*(1.3-p.p.h/99)*8:(Math.random()-.5)*1.5,m=Math.hypot(kx,kz);kick(p,kx/m,kz/m,10+p.p.h/99*14)}}
+const k=Math.min(1,dt*8);p.vx+=(dx*sp-p.vx)*k;p.vz+=(dz*sp-p.vz)*k;
+p.x=cl(p.x+p.vx*dt,-29,29);p.z=cl(p.z+p.vz*dt,-17,17);p.cd-=dt;
+const s=Math.hypot(p.vx,p.vz);if(s>.5){p.fx=p.vx/s;p.fz=p.vz/s}
+if(p.cd<=0&&s>.5&&Math.hypot(B.x-p.x,B.z-p.z)<1.2){const q=Math.min(1,dt*10);B.vx+=(p.vx*1.3-B.vx)*q;B.vz+=(p.vz*1.3-B.vz)*q}});
+if(shoot){shoot=false;if(C&&Math.hypot(B.x-C.x,B.z-C.z)<2.4){const gx=30-C.x,gz=-C.z,gm=Math.hypot(gx,gz);let kx=C.fx*.5+gx/gm*.5,kz=C.fz*.5+gz/gm*.5;const m=Math.hypot(kx,kz)||1;kick(C,kx/m,kz/m,12+C.p.h/99*16)}}
+if(PASS){PASS=false;if(C&&Math.hypot(B.x-C.x,B.z-C.z)<2.4){let m=null,bs=-9;P.forEach(q=>{if(q.t||q===C)return;const ex=q.x-C.x,ez=q.z-C.z,d=Math.hypot(ex,ez),s=(ex*C.fx+ez*C.fz)/d-d/60;if(d>3&&s>bs){bs=s;m=q}});if(m){const ex=m.x+m.vx*.4-C.x,ez=m.z+m.vz*.4-C.z,d=Math.hypot(ex,ez);kick(C,ex/d,ez/d,Math.min(8+d*.9,22))}}}
+for(let i=0;i<P.length;i++)for(let k=i+1;k<P.length;k++){const a=P[i],b=P[k],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<1.1&&d>.01){const m=(1.1-d)/2/d;a.x-=dx*m;a.z-=dz*m;b.x+=dx*m;b.z+=dz*m}}
+B.x+=B.vx*dt;B.z+=B.vz*dt;const f=Math.pow(.35,dt);B.vx*=f;B.vz*=f;
+if(Math.abs(B.z)>17.7){B.z=Math.sign(B.z)*17.7;B.vz*=-.7}
+if(Math.abs(B.x)>30){if(Math.abs(B.z)<4){fT=B.x>0?0:1;sc[fT]++;msg(TX('هدف! ⚽'),1500);say('goal',LKP?LKP.p.n:'');fest=2.4;boom(Math.sign(B.x));reset();return}B.x=Math.sign(B.x)*30;B.vx*=-.6}}
+function draw(dt){
+const now=performance.now();fest=Math.max(0,fest-dt);crowd2(now);conf(dt);
+P.forEach(p=>{const s=Math.hypot(p.vx,p.vz),w=Math.sin(now/(s>7?65:90))*Math.min(s/6,1)*.9,cel=fest>0&&p.t===fT&&p.j;p.kt=Math.max(0,(p.kt||0)-dt);
+p.g.position.set(p.x,cel?Math.abs(Math.sin(now/160))*1.3:Math.abs(w)*.12,p.z);
+if(cel)p.g.rotation.y+=dt*8;else if(s>.3)p.g.rotation.y=Math.atan2(p.vx,p.vz);
+const r=Math.min(s/6,1),Q=p.rg;p.ph=(p.ph||0)+dt*(2.5+s*1.2);const ph=p.ph,sn=Math.sin(ph),cs=Math.cos(ph),ku=p.kt>0?Math.sin(Math.PI*(1-p.kt/.3)):0;
+Q.hl.rotation.x=-sn*.9*r;Q.hr.rotation.x=sn*.9*r-ku*1.4;Q.kl.rotation.x=Math.max(0,cs)*1.2*r;Q.kr.rotation.x=Math.max(0,-cs)*1.2*r+ku*1.2;
+Q.sl.rotation.x=cel?-3:sn*.8*r;Q.sr.rotation.x=cel?-3:-sn*.8*r;Q.sl.rotation.z=cel?-.4:(p.j?-.08:-.5);Q.sr.rotation.z=cel?.4:(p.j?.08:.5);
+Q.el.rotation.x=cel?-.3:-(.4+.7*r);Q.er.rotation.x=cel?-.3:-(.4+.7*r);Q.tor.rotation.x=r*.22;Q.tor.rotation.y=sn*.25*r;Q.hips.position.y=1+Math.abs(sn)*.07*r});
+if(C)mk.position.set(C.x,.06,C.z);mk.visible=!!C;
+ball.position.set(B.x,.45,B.z);ball.rotation.z-=B.vx*dt*2;ball.rotation.x+=B.vz*dt*2;
+const port=cam.aspect<1,k=Math.min(1,dt*3);let tx=B.x*.75,ty=port?30:20,tz=port?38:24,lx=tx,lz=0;
+if(CV===1){ty=40;tz=port?14:6;lz=2}else if(CV===2){tx=B.x-15;ty=8;tz=B.z*.5;lx=B.x+10;lz=B.z*.5}
+cam.position.x+=(tx-cam.position.x)*k;cam.position.y+=(ty-cam.position.y)*k;cam.position.z+=(tz-cam.position.z)*k;LK.x+=(lx-LK.x)*k;LK.z+=(lz-LK.z)*k;cam.lookAt(LK.x,0,LK.z)}
+function hud(){$('hs').textContent='أنت '+sc[0]+' : '+sc[1]+' الخصم';const t=Math.max(0,Math.ceil(tl));$('ht').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;
+if(run&&$('panel').hidden)step(dt);draw(dt);hud();R.render(S,cam)}
+
+/* ---------- input ---------- */
+addEventListener('keydown',e=>{if($('panel').hidden){if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();if(e.code==='Space')shoot=true;if(e.code==='KeyE')PASS=true}K[e.code]=1});
+addEventListener('keyup',e=>{K[e.code]=0});
+const pad=$('pad'),kn=$('knob');
+function jm(e){const r=pad.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy=[x,y];kn.style.transform='translate('+x*35+'px,'+y*35+'px)'}
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);jm(e)};
+pad.onpointermove=e=>{if(e.buttons)jm(e)};
+pad.onpointerup=pad.onpointercancel=()=>{joy=[0,0];kn.style.transform=''};
+$('sh').onpointerdown=e=>{e.preventDefault();shoot=true};
+$('ps').onpointerdown=e=>{e.preventDefault();PASS=true};
+const rb=$('sp');rb.onpointerdown=e=>{e.preventDefault();SPR=true};rb.onpointerup=rb.onpointercancel=rb.onpointerleave=()=>SPR=false;
+$('bp').onclick=()=>{$('panel').hidden=false};
+$('go').onclick=newMatch;$('bn').onclick=newMatch;
+$('cv').onclick=()=>{CV=(CV+1)%3};$('vo').onclick=e=>{VOICE=!VOICE;e.target.textContent=VOICE?'🔊':'🔇';try{speechSynthesis.cancel()}catch(x){}};build();$('panel').hidden=false;requestAnimationFrame(loop);
+</script></body></html>
